@@ -75,6 +75,12 @@ Combined filters:
 
 API endpoints tested using Postman.
 
+## Live Deployment
+
+Live API: https://task-management-system-9czb.onrender.com/
+
+API Endpoint: https://task-management-system-9czb.onrender.com/api/tasks
+
 ## Author
 
 Shalini
