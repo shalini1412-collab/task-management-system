@@ -1,10 +1,11 @@
+
+const mongoose = require("mongoose");
 const Task = require("../models/taskModel");
 
 // Get all tasks with search and filters
 const getTasks = async (req, res, next) => {
   try {
     const { status, priority, search } = req.query;
-
     const filter = {};
 
     if (status) filter.status = status;
@@ -32,13 +33,26 @@ const getTasks = async (req, res, next) => {
 // Get a single task
 const getTaskById = async (req, res, next) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid task ID"
+      });
+    }
+
     const task = await Task.findById(req.params.id);
 
     if (!task) {
-      return res.status(404).json({ message: "Task not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Task not found"
+      });
     }
 
-    res.status(200).json(task);
+    res.status(200).json({
+      success: true,
+      task
+    });
   } catch (error) {
     next(error);
   }
@@ -47,7 +61,21 @@ const getTaskById = async (req, res, next) => {
 // Create a task
 const createTask = async (req, res, next) => {
   try {
-    const task = await Task.create(req.body);
+    const { title, description, status, priority } = req.body;
+
+    if (!title || !title.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Task title is required"
+      });
+    }
+
+    const task = await Task.create({
+      title: title.trim(),
+      description,
+      status,
+      priority
+    });
 
     res.status(201).json({
       success: true,
@@ -62,6 +90,20 @@ const createTask = async (req, res, next) => {
 // Update a task
 const updateTask = async (req, res, next) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid task ID"
+      });
+    }
+
+    if (req.body.title !== undefined && !req.body.title.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Task title cannot be empty"
+      });
+    }
+
     const task = await Task.findByIdAndUpdate(
       req.params.id,
       req.body,
@@ -72,7 +114,10 @@ const updateTask = async (req, res, next) => {
     );
 
     if (!task) {
-      return res.status(404).json({ message: "Task not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Task not found"
+      });
     }
 
     res.status(200).json({
@@ -88,10 +133,20 @@ const updateTask = async (req, res, next) => {
 // Delete a task
 const deleteTask = async (req, res, next) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid task ID"
+      });
+    }
+
     const task = await Task.findByIdAndDelete(req.params.id);
 
     if (!task) {
-      return res.status(404).json({ message: "Task not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Task not found"
+      });
     }
 
     res.status(200).json({
